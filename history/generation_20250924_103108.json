@@ -1,0 +1,29 @@
+{
+  "questions": [
+    {
+      "id": "3f94e686-020b-443a-82d2-95d827e8081b",
+      "type": "选择题",
+      "stem": "关于数学-一元一次方程，下列说法中最求解的是：",
+      "options": [
+        "与数学-一元一次方程相近概念的表述",
+        "与数学-一元一次方程无关或概念混淆的表述",
+        "与数学-一元一次方程求解直接相关的表述",
+        "表述过于宽泛，无法支撑求解"
+      ],
+      "correct_answer": "C",
+      "explanation": "依据知识点描述：解一元一次方程 ax+b=c 的基本方法与步骤。",
+      "difficulty": 5,
+      "cognitive_level": "应用",
+      "knowledge_points": [
+        "数学-一元一次方程"
+      ],
+      "quality_score": 1.0
+    }
+  ],
+  "metadata": {
+    "generated_count": 5,
+    "valid_count": 1,
+    "average_quality": 5.0,
+    "generation_time": "2025-09-24T10:31:08Z"
+  }
+}
