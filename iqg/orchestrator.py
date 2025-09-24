@@ -13,6 +13,7 @@ from .models import (
 from .quality import QualityValidator
 from .similarity import deduplicate
 from .rule_generator import RuleBasedQuestionGenerator
+from .kb import SimpleKnowledgeBase
 
 
 class QuestionGenerator:
@@ -21,6 +22,10 @@ class QuestionGenerator:
         self.quality_validator = QualityValidator()
         self.generator = RuleBasedQuestionGenerator()
         self.random_state = random.Random(seed)
+        self.kb: Optional[SimpleKnowledgeBase] = None
+
+    def attach_knowledge_base(self, kb: SimpleKnowledgeBase) -> None:
+        self.kb = kb
 
     def generate_questions(self, knowledge_point: dict, config: dict) -> dict:
         kp = KnowledgePoint(
@@ -30,6 +35,15 @@ class QuestionGenerator:
             cognitive_level=knowledge_point["cognitive_level"],
         )
         kp.validate()
+
+        # Optional KB enrichment
+        query = f"{kp.name} {kp.description}"
+        kb_top_k = int(config.get("kb_top_k", 0))
+        if self.kb and kb_top_k > 0:
+            hits = self.kb.retrieve(query, top_k=kb_top_k)
+            if hits:
+                extra = " \n".join(ch.text for ch in hits)
+                kp.description = (kp.description + " \n" + extra).strip()
 
         cfg = GenerationConfig(
             question_type=config["question_type"],
@@ -46,13 +60,11 @@ class QuestionGenerator:
         raw_questions: List[Question] = []
         for _ in range(cfg.count):
             q = self.generator.generate_one(kp, cfg, self.random_state)
-            # difficulty adjustment hook if needed
             target_diff = cfg.normalized_difficulty()
             if q.difficulty != target_diff:
                 q.difficulty = max(1, min(10, q.difficulty))
             raw_questions.append(q)
 
-        # quality validation
         validated: List[Question] = []
         for q in raw_questions:
             res = self.quality_validator.validate(q, kp)
@@ -60,7 +72,6 @@ class QuestionGenerator:
             if res.passed:
                 validated.append(q)
 
-        # deduplication
         deduped, _ = deduplicate(validated, threshold=0.9)
         valid_count = len(deduped)
         if valid_count:

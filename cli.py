@@ -5,6 +5,7 @@ import json
 
 from iqg.orchestrator import QuestionGenerator
 from iqg.history import HistoryStore
+from iqg.kb import SimpleKnowledgeBase
 
 
 def parse_args() -> argparse.Namespace:
@@ -22,6 +23,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--options_count", type=int, default=4)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--save", action="store_true", help="保存历史记录")
+
+    # Knowledge base options
+    p.add_argument("--kb_paths", nargs="*", default=[], help="知识库文件路径(.txt/.md/.pdf)")
+    p.add_argument("--kb_top_k", type=int, default=0, help="每次生成前检索合并到描述的片段数")
     return p.parse_args()
 
 
@@ -43,9 +48,16 @@ def main() -> None:
             "include_explanation": args.include_explanation,
             "options_count": args.options_count,
         },
+        "kb_top_k": args.kb_top_k,
     }
 
     qg = QuestionGenerator(seed=args.seed)
+
+    if args.kb_paths:
+        kb = SimpleKnowledgeBase()
+        kb.ingest_paths(args.kb_paths)
+        qg.attach_knowledge_base(kb)
+
     output = qg.generate_questions(kp, cfg)
 
     print(json.dumps(output, ensure_ascii=False, indent=2))

@@ -26,12 +26,14 @@
   "format_spec": {
     "include_explanation": true,
     "options_count": 4
-  }
+  },
+  "kb_top_k": 0
 }
 ```
 - question_type: 选择题/填空题/解答题/判断题/计算题
 - difficulty: “容易/中等/困难” 或 1-10（字符串或数字均可）
 - count: 1-10
+- kb_top_k: 基于知识库检索并附加到描述的片段数（0 表示不使用）
 
 ### GenerationOutput
 ```json
@@ -61,17 +63,22 @@
 
 ## Python 接口
 
-### 初始化
+### 初始化与知识库
 ```python
 from iqg import QuestionGenerator
+from iqg.kb import SimpleKnowledgeBase
+
 qg = QuestionGenerator(seed=42)
+kb = SimpleKnowledgeBase()
+kb.ingest_paths(["/path/to/book.txt", "/path/to/book.pdf"])  # 可选
+qg.attach_knowledge_base(kb)
 ```
 
 ### 生成题目
 ```python
 knowledge_point = {
     "name": "数学-一元一次方程",
-    "description": "解一元一次方程 ax+b=c 的基本方法与步骤",
+    "description": "解 ax+b=c 的基本方法与步骤",
     "difficulty_level": 5,
     "cognitive_level": "应用",
 }
@@ -81,15 +88,15 @@ config = {
     "count": 5,
     "language": "中文",
     "format_spec": {"include_explanation": True, "options_count": 4},
+    "kb_top_k": 2,
 }
 output = qg.generate_questions(knowledge_point, config)
 ```
-- 返回：符合上文 `GenerationOutput` 的字典
+- 若附加了 KB 且 `kb_top_k>0`，系统会在生成前从 KB 中检索与 `name+description` 匹配度最高的片段，并临时拼接到知识点描述中（不修改原始输入对象）。
 
 ### 单题质检
 ```python
 result = qg.validate_question(question_dict, knowledge_point)
-# {"passed": True/False, "score": 0.0-1.0, "messages": [..]}
 ```
 
 ### 难度调整
@@ -101,7 +108,7 @@ adjusted = qg.adjust_difficulty(question_dict, target_difficulty=7)
 ```bash
 python3 cli.py \
   --name 数学-一元一次方程 \
-  --desc "解一元一次方程 ax+b=c 的基本方法与步骤" \
+  --desc "解 ax+b=c 的基本方法与步骤" \
   --kp_difficulty 5 \
   --cognitive 应用 \
   --qtype 选择题 \
@@ -109,17 +116,17 @@ python3 cli.py \
   --count 5 \
   --language 中文 \
   --include_explanation \
-  --options_count 4 \
-  --seed 42 \
-  --save
+  --kb_paths ./kb/book.txt ./kb/book.pdf \
+  --kb_top_k 2
 ```
-- 输出到标准输出，并在 `--save` 时写入 `history/generation_*.json`
+- `--kb_paths`：支持 `.txt/.md/.pdf`（PDF 提取依赖 PyPDF2，未安装则跳过 PDF）
+- `--kb_top_k`：附加到描述的检索片段数，默认 0（不使用）
 
 ## 错误与返回码
 - 参数校验失败：抛出 `ValueError`（Python）；CLI 非 0 退出码。
 - 题目质量未达标：该题会被过滤，不影响整体 JSON 输出格式。
+- PDF 解析失败：静默跳过该文件，不中断流程。
 
 ## 版本与扩展
-- 新增题型：扩展 `SUPPORTED_TYPES` 并在 `RuleBasedQuestionGenerator.generate_one` 中实现。
-- 替换生成引擎：实现 `BaseQuestionGenerator` 接口并在 `QuestionGenerator` 中注入。
-- 质量验证增强：扩展 `QualityValidator` 规则或引入外部标准校验。
+- 可替换更强的检索（TF-IDF/BM25/向量召回），或引入 RAG 与大模型生成。
+- 可对不同学科/年级建立命名空间式 KB。
