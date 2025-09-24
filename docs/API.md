@@ -102,7 +102,7 @@ adjusted = qg.adjust_difficulty(question_dict, target_difficulty=7)
 python3 cli.py \
   --name 数学-一元一次方程 \
   --desc "解一元一次方程 ax+b=c 的基本方法与步骤" \
-  --kp_difficulty 5 \
+  --kp_difpython cli.py \  --name 数学-一元一次方程ficulty 5 \
   --cognitive 应用 \
   --qtype 选择题 \
   --difficulty 中等 \

@@ -1,0 +1,29 @@
+{
+  "questions": [
+    {
+      "id": "a3472034-dd08-4373-9f4e-d8eecba79f6b",
+      "type": "选择题",
+      "stem": "关于java 对象，下列说法中最求解的是：",
+      "options": [
+        "与java 对象相近概念的表述",
+        "与java 对象无关或概念混淆的表述",
+        "与java 对象求解直接相关的表述",
+        "表述过于宽泛，无法支撑求解"
+      ],
+      "correct_answer": "C",
+      "explanation": "依据知识点描述：java语言中的对象概念。",
+      "difficulty": 5,
+      "cognitive_level": "应用",
+      "knowledge_points": [
+        "java 对象"
+      ],
+      "quality_score": 1.0
+    }
+  ],
+  "metadata": {
+    "generated_count": 5,
+    "valid_count": 1,
+    "average_quality": 1.0,
+    "generation_time": "2025-09-24T14:06:03Z"
+  }
+}
